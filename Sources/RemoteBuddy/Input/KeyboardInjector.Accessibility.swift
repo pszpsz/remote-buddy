@@ -776,6 +776,9 @@ extension KeyboardInjector {
             }
         case .workBuddy:
             return candidate.role == "AXTextArea" && candidate.hasWorkBuddyComposerControls
+        case .hermes:
+            // Hermes 桌面版（Electron）的对话输入框暴露为 AXTextArea，AXDescription 为「消息」/“Message”。
+            return candidate.role == "AXTextArea" && labels.contains { $0 == "消息" || $0 == "message" }
         case .weChat, .chatGPT: return false
         }
     }
@@ -806,7 +809,7 @@ extension KeyboardInjector {
         case .chatGPT: specific = ["do anything", "work with chatgpt", "message chatgpt", "ask anything", "ask chatgpt", "询问任何问题", "询问 chatgpt"]
         case .antigravity: specific = ["ask anything", "ask agent", "message agent", "agent input", "向 agent 提问"]
         case .weChat: specific = ["message", "输入", "编辑消息"]
-        case .claude, .deepSeek, .workBuddy: specific = []
+        case .claude, .deepSeek, .workBuddy, .hermes: specific = []
         }
         // Verified in the live WeChat accessibility tree. Avoid its unlabeled
         // search field and message list even if they move or resize.
@@ -815,7 +818,7 @@ extension KeyboardInjector {
         }
         // Verified Antigravity's current conversation composer is labeled Message input.
         if isVerifiedIntegratedComposer(candidate, integration: integration) { return 400 }
-        if integration == .claude || integration == .deepSeek || integration == .workBuddy { return nil }
+        if integration == .claude || integration == .deepSeek || integration == .workBuddy || integration == .hermes { return nil }
         if (common + specific).contains(where: ownText.contains) {
             return 200 + (candidate.role == "AXTextArea" ? 20 : 0)
         }

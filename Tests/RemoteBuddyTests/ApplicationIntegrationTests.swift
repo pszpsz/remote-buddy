@@ -882,6 +882,11 @@ struct ApplicationIntegrationTests {
         #expect(ApplicationIntegration.matching("com.google.antigravity-ide") == nil)
         #expect(ApplicationIntegration.matching("com.openai.codex") == .chatGPT)
         #expect(ApplicationIntegration.matching("com.openai.chat") == .chatGPT)
+        #expect(ApplicationIntegration.matching("com.nousresearch.hermes") == .hermes)
+        #expect(KeyboardInjector.integratedComposerScore(candidate("", description: "消息"),
+            integration: .hermes, windowFrame: window) == 400)
+        #expect(KeyboardInjector.integratedComposerScore(candidate("", description: "message", role: "AXTextArea"),
+            integration: .hermes, windowFrame: window) == 400)
     }
 
     @Test(arguments: ApplicationIntegration.allCases)
@@ -1168,10 +1173,10 @@ struct ApplicationIntegrationTests {
             }
             localization.select(.simplifiedChinese)
             #expect(ApplicationIntegration.sortedForDisplay(using: localization) ==
-                [.weChat, .antigravity, .chatGPT, .claude, .deepSeek, .workBuddy])
+                [.weChat, .antigravity, .chatGPT, .claude, .deepSeek, .hermes, .workBuddy])
             localization.select(.english)
             #expect(ApplicationIntegration.sortedForDisplay(using: localization) ==
-                [.antigravity, .chatGPT, .claude, .deepSeek, .weChat, .workBuddy])
+                [.antigravity, .chatGPT, .claude, .deepSeek, .hermes, .weChat, .workBuddy])
         }
     }
     @Test func screenshotHarnessInjectsPreparationAndPreservation() throws {

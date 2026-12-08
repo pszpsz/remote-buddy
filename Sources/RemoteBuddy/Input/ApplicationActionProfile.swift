@@ -77,6 +77,7 @@ enum PresetApplication: String, CaseIterable, Identifiable {
     case chatGPT
     case deepSeekHarness
     case workBuddy
+    case hermes
     case cursor
     case vsCode
     case xcode
@@ -107,6 +108,7 @@ enum PresetApplication: String, CaseIterable, Identifiable {
         case .chatGPT: return "ChatGPT"
         case .deepSeekHarness: return "DeepSeek Harness"
         case .workBuddy: return "WorkBuddy"
+        case .hermes: return "Hermes"
         case .cursor: return "Cursor"
         case .vsCode: return "VS Code"
         case .xcode: return "Xcode"
@@ -136,6 +138,7 @@ enum PresetApplication: String, CaseIterable, Identifiable {
         case .chatGPT: return "com.openai.chat"
         case .deepSeekHarness: return "com.deepseek.dsh"
         case .workBuddy: return "com.tencent.workbuddy.mac"
+        case .hermes: return "com.nousresearch.hermes"
         case .cursor: return "com.todesktop.230313mzl4w4u92"
         case .vsCode: return "com.microsoft.VSCode"
         case .xcode: return "com.apple.dt.Xcode"
@@ -176,7 +179,7 @@ enum PresetApplication: String, CaseIterable, Identifiable {
 
     var focusStrategy: ApplicationFocusStrategy? {
         switch self {
-        case .codex, .claude: return .accessibilityComposer
+        case .codex, .claude, .hermes: return .accessibilityComposer
         default: return nil
         }
     }

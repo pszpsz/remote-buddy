@@ -4,7 +4,7 @@ import Foundation
 
 /// Foreground integrations default to enabled (opt-out) and are independent of application-launch button mappings.
 enum ApplicationIntegration: String, CaseIterable, Identifiable {
-    case weChat, antigravity, chatGPT, claude, deepSeek, workBuddy
+    case weChat, antigravity, chatGPT, claude, deepSeek, workBuddy, hermes
 
     var id: String { rawValue }
     var bundleIdentifier: String {
@@ -15,6 +15,7 @@ enum ApplicationIntegration: String, CaseIterable, Identifiable {
         case .claude: return "com.anthropic.claudefordesktop"
         case .deepSeek: return "com.deepseek.dsh"
         case .workBuddy: return "com.tencent.workbuddy.mac"
+        case .hermes: return "com.nousresearch.hermes"
         }
     }
     var title: String {
@@ -25,6 +26,7 @@ enum ApplicationIntegration: String, CaseIterable, Identifiable {
         case .claude: return "Claude"
         case .deepSeek: return "DeepSeek Harness"
         case .workBuddy: return "WorkBuddy"
+        case .hermes: return "Hermes"
         }
     }
     var detailKey: String {
@@ -35,6 +37,7 @@ enum ApplicationIntegration: String, CaseIterable, Identifiable {
         case .claude: return "application_integration.claude.detail"
         case .deepSeek: return "application_integration.deepSeek.detail"
         case .workBuddy: return "application_integration.workBuddy.detail"
+        case .hermes: return "application_integration.hermes.detail"
         }
     }
 
