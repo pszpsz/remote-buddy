@@ -66,11 +66,11 @@ struct CustomApplicationProfile: Codable, Equatable, Identifiable {
     }
 }
 
-enum ApplicationFocusStrategy: Equatable {
+enum ApplicationFocusStrategy: Equatable, Sendable {
     case accessibilityComposer
 }
 
-enum PresetApplication: String, CaseIterable, Identifiable {
+enum PresetApplication: String, CaseIterable, Identifiable, Sendable {
     case remoteBuddy
     case codex
     case claude
@@ -101,14 +101,12 @@ enum PresetApplication: String, CaseIterable, Identifiable {
 
     @MainActor
     func displayName(using localization: LocalizationStore) -> String {
+        if let definition = AppIntegrationCatalog.definition(for: self) {
+            return definition.displayName(using: localization)
+        }
         switch self {
         case .remoteBuddy: return localization.text("app.name")
         case .codex: return "Codex"
-        case .claude: return "Claude"
-        case .chatGPT: return "ChatGPT"
-        case .deepSeekHarness: return "DeepSeek Harness"
-        case .workBuddy: return "WorkBuddy"
-        case .hermes: return "Hermes"
         case .cursor: return "Cursor"
         case .vsCode: return "VS Code"
         case .xcode: return "Xcode"
@@ -118,7 +116,6 @@ enum PresetApplication: String, CaseIterable, Identifiable {
         case .terminal: return localization.text("application.terminal")
         case .chrome: return "Chrome"
         case .safari: return "Safari"
-        case .weChat: return localization.text("application.wechat")
         case .weCom: return localization.text("application.wecom")
         case .feishu: return localization.text("application.feishu")
         case .dingTalk: return localization.text("application.dingtalk")
@@ -127,18 +124,18 @@ enum PresetApplication: String, CaseIterable, Identifiable {
         case .appleMusic: return localization.text("application.apple_music")
         case .spotify: return "Spotify"
         case .finder: return localization.text("application.finder")
+        case .claude, .chatGPT, .deepSeekHarness, .workBuddy, .hermes, .weChat:
+            preconditionFailure("Integrated apps must be resolved from AppIntegrationCatalog.")
         }
     }
 
     var bundleIdentifier: String {
+        if let definition = AppIntegrationCatalog.definition(for: self) {
+            return definition.launchBundleIdentifiers[0]
+        }
         switch self {
         case .remoteBuddy: return "com.zfdang.remote-buddy"
         case .codex: return "com.openai.codex"
-        case .claude: return "com.anthropic.claudefordesktop"
-        case .chatGPT: return "com.openai.chat"
-        case .deepSeekHarness: return "com.deepseek.dsh"
-        case .workBuddy: return "com.tencent.workbuddy.mac"
-        case .hermes: return "com.nousresearch.hermes"
         case .cursor: return "com.todesktop.230313mzl4w4u92"
         case .vsCode: return "com.microsoft.VSCode"
         case .xcode: return "com.apple.dt.Xcode"
@@ -148,7 +145,6 @@ enum PresetApplication: String, CaseIterable, Identifiable {
         case .terminal: return "com.apple.Terminal"
         case .chrome: return "com.google.Chrome"
         case .safari: return "com.apple.Safari"
-        case .weChat: return "com.tencent.xinWeChat"
         case .weCom: return "com.tencent.WeWorkMac"
         case .feishu: return "com.electron.lark"
         case .dingTalk: return "5ZSL2CJU2T.com.dingtalk.mac"
@@ -157,13 +153,16 @@ enum PresetApplication: String, CaseIterable, Identifiable {
         case .appleMusic: return "com.apple.Music"
         case .spotify: return "com.spotify.client"
         case .finder: return "com.apple.finder"
+        case .claude, .chatGPT, .deepSeekHarness, .workBuddy, .hermes, .weChat:
+            preconditionFailure("Integrated apps must be resolved from AppIntegrationCatalog.")
         }
     }
 
     var bundleIdentifiers: [String] {
+        if let definition = AppIntegrationCatalog.definition(for: self) {
+            return definition.launchBundleIdentifiers
+        }
         switch self {
-        case .workBuddy:
-            return ["com.tencent.workbuddy.mac", "com.workbuddy.workbuddy", "com.workbuddy.workbuddy-ai"]
         case .feishu:
             return ["com.electron.lark", "com.bytedance.macos.feishu"]
         case .dingTalk:
@@ -178,8 +177,9 @@ enum PresetApplication: String, CaseIterable, Identifiable {
     }
 
     var focusStrategy: ApplicationFocusStrategy? {
+        if let definition = AppIntegrationCatalog.definition(for: self) { return definition.focusStrategy }
         switch self {
-        case .codex, .claude, .hermes: return .accessibilityComposer
+        case .codex: return .accessibilityComposer
         default: return nil
         }
     }

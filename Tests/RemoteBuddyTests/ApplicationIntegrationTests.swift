@@ -885,8 +885,16 @@ struct ApplicationIntegrationTests {
         #expect(ApplicationIntegration.matching("com.nousresearch.hermes") == .hermes)
         #expect(KeyboardInjector.integratedComposerScore(candidate("", description: "消息"),
             integration: .hermes, windowFrame: window) == 400)
-        #expect(KeyboardInjector.integratedComposerScore(candidate("", description: "message", role: "AXTextArea"),
+        #expect(KeyboardInjector.integratedComposerScore(candidate("", role: "AXTextArea", description: "Message"),
             integration: .hermes, windowFrame: window) == 400)
+        #expect(KeyboardInjector.integratedComposerScore(candidate("Message Hermes", role: "AXTextArea", description: "Message Hermes"),
+            integration: .hermes, windowFrame: window) == 400)
+        #expect(KeyboardInjector.integratedComposerScore(candidate("", role: "AXTextField", description: "消息"),
+            integration: .hermes, windowFrame: window) == nil)
+        #expect(KeyboardInjector.integratedComposerScore(candidate("Message Hermes", role: "AXTextField", description: "Message Hermes"),
+            integration: .hermes, windowFrame: window) == nil)
+        #expect(KeyboardInjector.integratedComposerScore(candidate("搜索会话…", role: "AXTextField", description: "搜索会话"),
+            integration: .hermes, windowFrame: window) == nil)
     }
 
     @Test(arguments: ApplicationIntegration.allCases)
@@ -1080,15 +1088,21 @@ struct ApplicationIntegrationTests {
         #expect(!KeyboardInjector.workBuddyComposerControlsMatch(["发送", "语音输入"]))
     }
 
-    @Test(arguments: [ApplicationIntegration.claude, .deepSeek, .workBuddy])
+    @Test(arguments: [ApplicationIntegration.claude, .deepSeek, .workBuddy, .hermes])
     func newDesktopIntegrationsSelectOnlyTheirVerifiedComposer(app: ApplicationIntegration) {
-        let label = app == .deepSeek
-            ? "Message or run a task, / commands, @ files or sessions"
-            : "Write your prompt to Claude"
-        let field = app == .workBuddy ? candidate(workBuddyControls: true) : candidate(label)
+        let label = switch app {
+        case .deepSeek: "Message or run a task, / commands, @ files or sessions"
+        case .hermes: "Message Hermes"
+        default: "Write your prompt to Claude"
+        }
+        let field = switch app {
+        case .workBuddy: candidate(workBuddyControls: true)
+        case .hermes: candidate("", description: label)
+        default: candidate(label)
+        }
         #expect(ApplicationIntegration.matching(app.bundleIdentifier) == app)
         #expect(KeyboardInjector.integratedComposerScore(field, integration: app, windowFrame: window) == 400)
-        for other in [ApplicationIntegration.claude, .deepSeek, .workBuddy] where other != app {
+        for other in [ApplicationIntegration.claude, .deepSeek, .workBuddy, .hermes] where other != app {
             #expect(KeyboardInjector.integratedComposerScore(field, integration: other, windowFrame: window) == nil)
         }
         for invalid in [candidate(), candidate("composer"), candidate("Search " + label),
@@ -1114,11 +1128,12 @@ struct ApplicationIntegrationTests {
             click: { _, _ in Issue.record("Ambiguous composers must not click"); return true }))
     }
 
-    @Test(arguments: [ApplicationIntegration.claude, .deepSeek, .workBuddy])
+    @Test(arguments: [ApplicationIntegration.claude, .deepSeek, .workBuddy, .hermes])
     func newDesktopComposerClicksRequireHitTestAndConfirmedFocus(app: ApplicationIntegration) {
         let field: KeyboardInjector.AccessibilityTextCandidate = switch app {
         case .claude: candidate("Write your prompt to Claude")
         case .deepSeek: candidate("Message or run a task, / commands, @ files or sessions")
+        case .hermes: candidate("", description: "Message Hermes")
         default: candidate(workBuddyControls: true)
         }
         for hit in [false, true] {
@@ -1172,10 +1187,10 @@ struct ApplicationIntegrationTests {
                 }
             }
             localization.select(.simplifiedChinese)
-            #expect(ApplicationIntegration.sortedForDisplay(using: localization) ==
+            #expect(AppIntegrationCatalog.sortedDefinitions(using: localization).map(\.integration) ==
                 [.weChat, .antigravity, .chatGPT, .claude, .deepSeek, .hermes, .workBuddy])
             localization.select(.english)
-            #expect(ApplicationIntegration.sortedForDisplay(using: localization) ==
+            #expect(AppIntegrationCatalog.sortedDefinitions(using: localization).map(\.integration) ==
                 [.antigravity, .chatGPT, .claude, .deepSeek, .hermes, .weChat, .workBuddy])
         }
     }
